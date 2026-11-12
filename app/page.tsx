@@ -12,33 +12,33 @@ import StickyWorkSection from "@/components/shared/works";
 
 export default function Home() {
     const [isIntroFinished, setIsIntroFinished] = useState(false);
-    const [isMobile, setIsMobile] = useState(false);
+    // const [isMobile, setIsMobile] = useState(false);
 
-    useEffect(() => {
-        const checkMobile = () => {
-            const mobile = window.innerWidth < 768;
-            setIsMobile(mobile);
+    // useEffect(() => {
+    //     const checkMobile = () => {
+    //         const mobile = window.innerWidth < 768;
+    //         setIsMobile(mobile);
 
-            if (mobile) {
-                setIsIntroFinished(true);
-            }
-        };
+    //         if (mobile) {
+    //             setIsIntroFinished(true);
+    //         }
+    //     };
 
-        checkMobile();
-    }, []);
+    //     checkMobile();
+    // }, []);
 
     return (
         <div className="relative min-h-screen bg-[#141517] overflow-x-clip">
-            {!isIntroFinished && !isMobile && (
+            {!isIntroFinished && (
                 <IntroAnimation
                     onIntroComplete={() => setIsIntroFinished(true)}
                 />
             )}
 
-            <Navbar show={isMobile ? true : isIntroFinished} />
+            <Navbar show={isIntroFinished} />
 
             <main className="relative z-10">
-                <Hero show={isMobile ? true : isIntroFinished} />
+                <Hero show={isIntroFinished} />
 
                 <AboutSection />
                 <StickyWorkSection />
@@ -47,7 +47,7 @@ export default function Home() {
                 <ContactSection />
             </main>
 
-            <Footer show={isMobile ? true : isIntroFinished} />
+            <Footer show={isIntroFinished} />
         </div>
     );
 }

@@ -15,12 +15,10 @@ export default function IntroAnimation({
 
     useGSAP(
         () => {
-            // Intro ပြနေချိန်မှာ Page Scroll ပိတ်ထားမည်
             document.body.style.overflow = "hidden";
 
             const tl = gsap.timeline({
                 onComplete: () => {
-                    // Animation ပြီးသွားလျှင် Scroll ပြန်ဖွင့်မည်
                     document.body.style.overflow = "";
                     if (onIntroComplete) onIntroComplete();
                 },
