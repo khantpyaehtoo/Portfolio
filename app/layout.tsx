@@ -8,7 +8,8 @@ import {
 } from "next/font/google";
 
 import "./globals.css";
-import "@/components/shared/gsapProvider";
+import "lenis/dist/lenis.css";
+import GsapLenisProvider from "@/components/shared/gsapProvider";
 import "@fortawesome/fontawesome-free/css/all.min.css";
 import { ThemeProvider } from "@/components/themeProvider";
 
@@ -54,14 +55,18 @@ export default function RootLayout({
         <html
             lang="en"
             suppressHydrationWarning
-            className={`${geistSans.variable} ${geistMono.variable} ${doppioOne.variable} ${butterflyKid.variable} ${craftygirls.variable} h-full antialiased`}
+            className={`dark ${geistSans.variable} ${geistMono.variable} ${doppioOne.variable} ${butterflyKid.variable} ${craftygirls.variable} h-full antialiased`}
         >
+            <head>
+                <style>{`html{background-color:#0a0a0a}html.light{background-color:#F3F4FB}`}</style>
+            </head>
             <body className="min-h-full flex flex-col bg-bg-base text-text-main">
                 <ThemeProvider
                     attribute="class"
                     defaultTheme="dark"
                     enableSystem
                 >
+                    <GsapLenisProvider />
                     {children}
                 </ThemeProvider>
             </body>

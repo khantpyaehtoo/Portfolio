@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Navbar from "@/components/shared/navbar";
 import Footer from "@/components/shared/footer";
 import Hero from "@/components/shared/hero";
@@ -11,34 +11,22 @@ import GoodToKnowSection from "@/components/shared/faq";
 import StickyWorkSection from "@/components/shared/works";
 
 export default function Home() {
-    const [isIntroFinished, setIsIntroFinished] = useState(false);
-    // const [isMobile, setIsMobile] = useState(false);
-
-    // useEffect(() => {
-    //     const checkMobile = () => {
-    //         const mobile = window.innerWidth < 768;
-    //         setIsMobile(mobile);
-
-    //         if (mobile) {
-    //             setIsIntroFinished(true);
-    //         }
-    //     };
-
-    //     checkMobile();
-    // }, []);
+    const [isHeroReady, setIsHeroReady] = useState(false);
+    const [isIntroMounted, setIsIntroMounted] = useState(true);
 
     return (
-        <div className="relative min-h-screen bg-[#141517] overflow-x-clip">
-            {!isIntroFinished && (
+        <div className="relative min-h-screen bg-bg-base overflow-x-clip">
+            {isIntroMounted && (
                 <IntroAnimation
-                    onIntroComplete={() => setIsIntroFinished(true)}
+                    onRevealStart={() => setIsHeroReady(true)}
+                    onIntroComplete={() => setIsIntroMounted(false)}
                 />
             )}
 
-            <Navbar show={isIntroFinished} />
+            <Navbar show={isHeroReady} />
 
             <main className="relative z-10">
-                <Hero show={isIntroFinished} />
+                <Hero show={isHeroReady} />
 
                 <AboutSection />
                 <StickyWorkSection />
@@ -47,7 +35,7 @@ export default function Home() {
                 <ContactSection />
             </main>
 
-            <Footer show={isIntroFinished} />
+            <Footer show={isHeroReady} />
         </div>
     );
 }

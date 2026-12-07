@@ -2,44 +2,34 @@
 
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
-import { useRef, useState, useEffect } from "react";
+import { useRef } from "react";
+import AntigravityBackground from "./antigravityBackground";
 
 export default function Hero({ show }: { show?: boolean }) {
     const sectionRef = useRef<HTMLElement>(null);
     const contentRef = useRef<HTMLDivElement>(null);
-    const [mousePos, setMousePos] = useState({ x: -1000, y: -1000 });
-
-    // Track Mouse Position
-    useEffect(() => {
-        const handleMouseMove = (e: MouseEvent) => {
-            if (!sectionRef.current) return;
-            const rect = sectionRef.current.getBoundingClientRect();
-            setMousePos({
-                x: e.clientX - rect.left,
-                y: e.clientY - rect.top,
-            });
-        };
-
-        window.addEventListener("mousemove", handleMouseMove);
-        return () => window.removeEventListener("mousemove", handleMouseMove);
-    }, []);
 
     useGSAP(
         () => {
-            if (show) {
-                const tl = gsap.timeline({
-                    defaults: { ease: "power3.out", duration: 0.8 },
+            if (!show) {
+                gsap.set(".hero-animate", {
+                    y: 22,
+                    opacity: 0,
+                    filter: "blur(6px)",
                 });
-
-                tl.to(contentRef.current, {
-                    autoAlpha: 1,
-                    duration: 0.3,
-                }).fromTo(
-                    ".hero-animate",
-                    { y: 30, opacity: 0 },
-                    { y: 0, opacity: 1, stagger: 0.15 },
-                );
+                return;
             }
+
+            gsap.set(contentRef.current, { autoAlpha: 1 });
+            gsap.to(".hero-animate", {
+                y: 0,
+                opacity: 1,
+                filter: "blur(0px)",
+                duration: 0.85,
+                stagger: 0.08,
+                ease: "power3.out",
+                clearProps: "transform,filter,opacity",
+            });
         },
         { scope: sectionRef, dependencies: [show] },
     );
@@ -83,35 +73,11 @@ export default function Hero({ show }: { show?: boolean }) {
             ref={sectionRef}
             className="w-full min-h-screen relative overflow-hidden bg-bg-base flex items-center justify-center font-sans transition-colors duration-300"
         >
-            {/* Base Subtle Radial Dots Background */}
-            <div
-                className="absolute inset-0 pointer-events-none z-0"
-                style={{
-                    backgroundImage: `radial-gradient(var(--border-subtle) 1.2px, transparent 1.2px)`,
-                    backgroundSize: "24px 24px",
-                }}
-            />
+            {/* Antigravity-Style Interactive Particle Background */}
+            <AntigravityBackground />
 
-            {/* Interactive Glowing Dots Follower */}
-            <div
-                className="absolute inset-0 pointer-events-none z-0 transition-opacity duration-300"
-                style={{
-                    backgroundImage: `radial-gradient(var(--primary) 1.5px, transparent 1.5px)`,
-                    backgroundSize: "24px 24px",
-                    WebkitMaskImage: `radial-gradient(220px circle at ${mousePos.x}px ${mousePos.y}px, black 0%, transparent 100%)`,
-                    maskImage: `radial-gradient(220px circle at ${mousePos.x}px ${mousePos.y}px, black 0%, transparent 100%)`,
-                }}
-            />
-
-            {/* Mouse Center Soft Ambient Glow */}
-            <div
-                className="absolute w-72 h-72 bg-primary/10 rounded-full blur-3xl pointer-events-none z-0 transition-transform duration-75"
-                style={{
-                    left: 0,
-                    top: 0,
-                    transform: `translate3d(${mousePos.x - 144}px, ${mousePos.y - 144}px, 0)`,
-                }}
-            />
+            {/* Soft Bottom Blend Gradient */}
+            <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-bg-base to-transparent pointer-events-none z-0" />
 
             {/* Content Container */}
             <div
