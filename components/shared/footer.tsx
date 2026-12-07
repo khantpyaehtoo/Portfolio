@@ -3,7 +3,7 @@
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 
 if (typeof window !== "undefined") {
     gsap.registerPlugin(ScrollTrigger);
@@ -17,6 +17,13 @@ export default function Footer({ show }: FooterProps) {
     const footerRef = useRef<HTMLElement>(null);
     const containerRef = useRef<HTMLDivElement>(null);
 
+    // Refresh ScrollTrigger once the intro overlay unmounts and restores page scrollbars
+    useEffect(() => {
+        if (show) {
+            ScrollTrigger.refresh();
+        }
+    }, [show]);
+
     // GSAP Entrance & ScrollTrigger Animation
     useGSAP(
         () => {
@@ -28,26 +35,20 @@ export default function Footer({ show }: FooterProps) {
                     scrollTrigger: {
                         trigger: footerRef.current,
                         start: "top 95%",
-                        end: "bottom top",
-                        toggleActions: "play reverse play reverse",
+                        toggleActions: "play none none none",
                     },
                 });
 
-                tl.to(footerRef.current, {
-                    autoAlpha: 1,
-                    y: 0,
-                    duration: 0.4,
-                    ease: "power2.out",
-                }).fromTo(
+                tl.fromTo(
                     containerRef.current,
-                    { y: 30, opacity: 0 },
+                    { y: 30, autoAlpha: 0 },
                     {
                         y: 0,
-                        opacity: 1,
-                        duration: 0.8,
+                        autoAlpha: 1,
+                        duration: 0.7,
                         ease: "power2.out",
+                        clearProps: "transform",
                     },
-                    "-=0.2",
                 );
             });
 
@@ -56,33 +57,25 @@ export default function Footer({ show }: FooterProps) {
                 const tl = gsap.timeline({
                     scrollTrigger: {
                         trigger: footerRef.current,
-                        start: "top 85%",
-                        end: "bottom top",
-                        toggleActions: "play reverse play reverse",
+                        start: "top 92%",
+                        toggleActions: "play none none none",
                     },
                 });
 
-                // Overall Footer Visibility
-                tl.to(footerRef.current, {
-                    autoAlpha: 1,
-                    y: 0,
-                    duration: 0.5,
-                    ease: "power2.out",
-                })
-                    // Inner Glassmorphism Card Reveal
-                    .fromTo(
-                        containerRef.current,
-                        { y: 50, opacity: 0, scale: 0.97, filter: "blur(8px)" },
-                        {
-                            y: 0,
-                            opacity: 1,
-                            scale: 1,
-                            filter: "blur(0px)",
-                            duration: 0.8,
-                            ease: "power3.out",
-                        },
-                        "-=0.3",
-                    )
+                // Inner Glassmorphism Card Reveal
+                tl.fromTo(
+                    containerRef.current,
+                    { y: 40, autoAlpha: 0, scale: 0.97, filter: "blur(8px)" },
+                    {
+                        y: 0,
+                        autoAlpha: 1,
+                        scale: 1,
+                        filter: "blur(0px)",
+                        duration: 0.7,
+                        ease: "power3.out",
+                        clearProps: "transform,filter",
+                    },
+                )
                     // Content Elements Stagger Effect
                     .fromTo(
                         ".footer-item-anim",
@@ -93,6 +86,7 @@ export default function Footer({ show }: FooterProps) {
                             duration: 0.4,
                             stagger: 0.08,
                             ease: "power2.out",
+                            clearProps: "transform,opacity",
                         },
                         "-=0.4",
                     )
@@ -103,9 +97,10 @@ export default function Footer({ show }: FooterProps) {
                         {
                             scale: 1,
                             opacity: 1,
-                            duration: 0.3,
+                            duration: 0.35,
                             stagger: 0.05,
                             ease: "back.out(1.7)",
+                            clearProps: "transform,opacity",
                         },
                         "-=0.2",
                     );
@@ -113,7 +108,7 @@ export default function Footer({ show }: FooterProps) {
 
             return () => mm.revert();
         },
-        { scope: footerRef, dependencies: [show] },
+        { scope: footerRef },
     );
 
     // Universal Smooth Scroll Handler (Lenis + Native Window Support)
@@ -177,13 +172,13 @@ export default function Footer({ show }: FooterProps) {
     return (
         <footer
             ref={footerRef}
-            className="w-full bg-bg-base px-4 sm:px-6 md:px-16 pt-12 pb-8 opacity-0 invisible translate-y-5 relative z-30 selection:bg-primary selection:text-black transition-colors duration-300"
+            className="w-full bg-bg-base px-4 sm:px-6 md:px-16 pt-12 pb-8 relative z-30 selection:bg-primary selection:text-black transition-colors duration-300"
         >
             <div className="max-w-5xl mx-auto relative">
                 {/* Main Card Container with Glassmorphism Styling */}
                 <div
                     ref={containerRef}
-                    className="bg-bg-surface text-text-main p-6 sm:p-8 md:p-12 rounded-3xl border border-border-subtle hover:border-primary/30 transition-colors duration-500 shadow-2xl relative z-10 overflow-hidden"
+                    className="bg-bg-surface text-text-main p-6 sm:p-8 md:p-12 rounded-3xl border border-border-subtle hover:border-primary/30 transition-colors duration-500 shadow-2xl relative z-10 overflow-hidden opacity-0 invisible"
                 >
                     {/* Background Subtle Ambient Glow */}
                     <div className="absolute -bottom-10 -right-10 w-48 h-48 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
@@ -294,7 +289,7 @@ export default function Footer({ show }: FooterProps) {
                                 style={{
                                     WebkitTapHighlightColor: "transparent",
                                 }}
-                                className="footer-action-anim w-10 h-10 rounded-full bg-primary text-bg-base flex items-center justify-center hover:opacity-90 hover:scale-110 active:scale-90 transition-all duration-300 shadow-lg shadow-primary/10 cursor-pointer touch-manipulation select-none relative z-50"
+                                className="footer-action-anim w-10 h-10 rounded-full bg-primary text-bg-base flex items-center justify-center hover:opacity-90 hover:scale-110 active:scale-90 transition-[color,background-color,border-color,box-shadow,scale] duration-300 shadow-lg shadow-primary/10 cursor-pointer touch-manipulation select-none relative z-50"
                             >
                                 <i className="fa-solid fa-arrow-up text-xs pointer-events-none" />
                             </a>
@@ -304,7 +299,7 @@ export default function Footer({ show }: FooterProps) {
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 aria-label="Facebook"
-                                className="footer-action-anim w-10 h-10 rounded-full bg-bg-base border border-border-subtle text-text-muted flex items-center justify-center hover:text-primary hover:border-primary hover:scale-105 transition-all active:scale-95 shadow-sm"
+                                className="footer-action-anim w-10 h-10 rounded-full bg-bg-base border border-border-subtle text-text-muted flex items-center justify-center hover:text-primary hover:border-primary hover:scale-105 transition-[color,background-color,border-color,box-shadow,scale] active:scale-95 shadow-sm"
                             >
                                 <i className="fa-brands fa-facebook-f text-xs" />
                             </a>
@@ -313,7 +308,7 @@ export default function Footer({ show }: FooterProps) {
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 aria-label="GitHub"
-                                className="footer-action-anim w-10 h-10 rounded-full bg-bg-base border border-border-subtle text-text-muted flex items-center justify-center hover:text-primary hover:border-primary hover:scale-105 transition-all active:scale-95 shadow-sm"
+                                className="footer-action-anim w-10 h-10 rounded-full bg-bg-base border border-border-subtle text-text-muted flex items-center justify-center hover:text-primary hover:border-primary hover:scale-105 transition-[color,background-color,border-color,box-shadow,scale] active:scale-95 shadow-sm"
                             >
                                 <i className="fa-brands fa-github text-xs" />
                             </a>
@@ -322,7 +317,7 @@ export default function Footer({ show }: FooterProps) {
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 aria-label="LinkedIn"
-                                className="footer-action-anim w-10 h-10 rounded-full bg-bg-base border border-border-subtle text-text-muted flex items-center justify-center hover:text-primary hover:border-primary hover:scale-105 transition-all active:scale-95 shadow-sm"
+                                className="footer-action-anim w-10 h-10 rounded-full bg-bg-base border border-border-subtle text-text-muted flex items-center justify-center hover:text-primary hover:border-primary hover:scale-105 transition-[color,background-color,border-color,box-shadow,scale] active:scale-95 shadow-sm"
                             >
                                 <i className="fa-brands fa-linkedin-in text-xs" />
                             </a>

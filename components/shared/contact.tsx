@@ -9,100 +9,99 @@ if (typeof window !== "undefined") {
     gsap.registerPlugin(ScrollTrigger);
 }
 
-// Mouse Position tracking custom hook
-function useMousePosition(ref: React.RefObject<HTMLElement | null>) {
-    const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-
-    useEffect(() => {
-        const handleMouseMove = (e: MouseEvent) => {
-            if (!ref.current) return;
-            const rect = ref.current.getBoundingClientRect();
-            setMousePos({
-                x: e.clientX - rect.left,
-                y: e.clientY - rect.top,
-            });
-        };
-
-        const element = ref.current;
-        if (element) {
-            element.addEventListener("mousemove", handleMouseMove);
-        }
-
-        return () => {
-            if (element) {
-                element.removeEventListener("mousemove", handleMouseMove);
-            }
-        };
-    }, [ref]);
-
-    return mousePos;
-}
-
 export default function ContactSection() {
     const [copied, setCopied] = useState(false);
     const containerRef = useRef<HTMLElement>(null);
     const cardRef = useRef<HTMLDivElement>(null);
+    const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const email = "khantpyaehtoo.dev@gmail.com";
 
-    const mousePos = useMousePosition(cardRef);
+    useEffect(() => {
+        return () => {
+            if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current);
+        };
+    }, []);
 
-    const handleCopyEmail = () => {
-        navigator.clipboard.writeText(email);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
+    const updateCardGlowPosition = (e: React.MouseEvent<HTMLDivElement>) => {
+        if (!cardRef.current) return;
+        const rect = cardRef.current.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        cardRef.current.style.setProperty("--mouse-x", `${x}px`);
+        cardRef.current.style.setProperty("--mouse-y", `${y}px`);
+    };
+
+    const handleCopyEmail = async () => {
+        try {
+            if (navigator.clipboard?.writeText) {
+                await navigator.clipboard.writeText(email);
+            } else {
+                const textarea = document.createElement("textarea");
+                textarea.value = email;
+                textarea.style.position = "fixed";
+                textarea.style.opacity = "0";
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand("copy");
+                document.body.removeChild(textarea);
+            }
+            setCopied(true);
+            if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current);
+            copyTimeoutRef.current = setTimeout(() => setCopied(false), 2000);
+        } catch {
+            // Clipboard access denied; ignore silently
+        }
     };
 
     useGSAP(
         () => {
-            const ctx = gsap.context(() => {
-                // Smooth Entrance
-                const tl = gsap.timeline({
-                    scrollTrigger: {
-                        trigger: containerRef.current,
-                        start: "top 80%",
-                        toggleActions: "play none none none",
-                    },
-                });
+            const tl = gsap.timeline({
+                scrollTrigger: {
+                    trigger: containerRef.current,
+                    start: "top 85%",
+                    toggleActions: "play none none none",
+                },
+            });
 
-                tl.fromTo(
-                    ".gtk-header-anim",
-                    { y: 50, opacity: 0, filter: "blur(10px)" },
+            tl.fromTo(
+                ".gtk-header-anim",
+                { y: 40, opacity: 0, filter: "blur(8px)" },
+                {
+                    y: 0,
+                    opacity: 1,
+                    filter: "blur(0px)",
+                    duration: 0.85,
+                    stagger: 0.1,
+                    ease: "power3.out",
+                    clearProps: "transform,opacity,filter",
+                },
+            )
+                .fromTo(
+                    ".gtk-card-anim",
+                    { y: 45, opacity: 0, scale: 0.97 },
                     {
                         y: 0,
                         opacity: 1,
-                        filter: "blur(0px)",
-                        duration: 1,
+                        scale: 1,
+                        duration: 0.75,
                         stagger: 0.12,
-                        ease: "power4.out",
+                        ease: "power3.out",
+                        clearProps: "transform,opacity",
                     },
+                    "-=0.5",
                 )
-                    .fromTo(
-                        ".gtk-card-anim",
-                        { y: 60, opacity: 0, scale: 0.96 },
-                        {
-                            y: 0,
-                            opacity: 1,
-                            scale: 1,
-                            duration: 0.9,
-                            stagger: 0.15,
-                            ease: "power3.out",
-                        },
-                        "-=0.6",
-                    )
-                    .fromTo(
-                        ".gtk-socials-anim",
-                        { y: 20, opacity: 0 },
-                        {
-                            y: 0,
-                            opacity: 1,
-                            duration: 0.6,
-                            ease: "power2.out",
-                        },
-                        "-=0.4",
-                    );
-            }, containerRef);
-
-            return () => ctx.revert();
+                .fromTo(
+                    ".gtk-socials-anim",
+                    { y: 20, opacity: 0 },
+                    {
+                        y: 0,
+                        opacity: 1,
+                        duration: 0.5,
+                        ease: "power2.out",
+                        clearProps: "transform,opacity",
+                    },
+                    "-=0.35",
+                );
         },
         { scope: containerRef },
     );
@@ -137,16 +136,20 @@ export default function ContactSection() {
 
                 {/* Main Interactive Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    {/* GoodToKnow Cursor Tracking Card */}
+                    {/* Direct Mail Cursor Tracking Card */}
                     <div
                         ref={cardRef}
-                        className="gtk-card-anim md:col-span-2 bg-bg-surface p-8 rounded-3xl border border-border-subtle hover:border-primary/50 transition-all duration-500 relative flex flex-col justify-between space-y-8 overflow-hidden group shadow-xl"
+                        onMouseEnter={updateCardGlowPosition}
+                        onMouseMove={updateCardGlowPosition}
+                        className="gtk-card-anim md:col-span-2 bg-bg-surface p-8 rounded-3xl border border-border-subtle hover:border-primary/50 transition-[border-color,box-shadow] duration-500 relative flex flex-col justify-between gap-8 overflow-hidden group shadow-xl"
                     >
                         {/* Dynamic Mouse Hover Glow Effect */}
                         <div
-                            className="pointer-events-none absolute -inset-px transition-opacity duration-300 opacity-0 group-hover:opacity-100"
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 rounded-3xl z-0 transition-opacity duration-300 opacity-0 group-hover:opacity-100"
                             style={{
-                                background: `radial-gradient(600px circle at ${mousePos.x}px ${mousePos.y}px, var(--primary-glow), transparent 40%)`,
+                                background:
+                                    "radial-gradient(circle 420px at var(--mouse-x, 50%) var(--mouse-y, 50%), var(--primary-glow), transparent 65%)",
                             }}
                         />
 
@@ -162,7 +165,7 @@ export default function ContactSection() {
                         <div className="flex flex-wrap items-center gap-4 relative z-10">
                             <a
                                 href={`mailto:${email}`}
-                                className="bg-primary hover:opacity-90 text-bg-base  font-semibold text-xs md:text-sm px-6 py-3 rounded-xl transition-all duration-300 hover:scale-[1.03] active:scale-95 inline-flex items-center gap-2 cursor-pointer shadow-lg shadow-primary/10"
+                                className="bg-primary hover:opacity-90 text-bg-base font-semibold text-xs md:text-sm px-6 py-3 rounded-xl transition-[opacity,scale] duration-200 hover:scale-[1.03] active:scale-95 inline-flex items-center gap-2 cursor-pointer shadow-lg shadow-primary/10"
                             >
                                 <span>Send Mail</span>
                                 <i className="fa-solid fa-paper-plane text-xs"></i>
@@ -171,14 +174,14 @@ export default function ContactSection() {
                             <button
                                 type="button"
                                 onClick={handleCopyEmail}
-                                className="bg-bg-base hover:bg-border-subtle border border-border-subtle text-text-main text-xs md:text-sm px-5 py-3 rounded-xl transition-all duration-300 hover:scale-[1.03] active:scale-95 inline-flex items-center gap-2 font-mono cursor-pointer backdrop-blur-md shadow-sm"
+                                className="bg-bg-base hover:bg-border-subtle border border-border-subtle text-text-main text-xs md:text-sm px-5 py-3 rounded-xl transition-[background-color,border-color,scale] duration-200 hover:scale-[1.03] active:scale-95 inline-flex items-center gap-2 font-mono cursor-pointer backdrop-blur-md shadow-sm"
                             >
                                 <i
-                                    className={`fa-regular ${
+                                    className={
                                         copied
-                                            ? "fa-check text-emerald-500 dark:text-emerald-400"
-                                            : "fa-copy"
-                                    }`}
+                                            ? "fa-solid fa-check text-emerald-500 dark:text-emerald-400"
+                                            : "fa-regular fa-copy"
+                                    }
                                 ></i>
                                 <span>
                                     {copied ? "Copied!" : "Copy Address"}
@@ -192,7 +195,7 @@ export default function ContactSection() {
                         href="https://t.me/pyxis_xi"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="gtk-card-anim bg-bg-surface p-8 rounded-3xl border border-border-subtle hover:border-primary/50 transition-all duration-500 hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-primary/5 group flex flex-col justify-between space-y-6 cursor-pointer relative overflow-hidden shadow-xl"
+                        className="gtk-card-anim bg-bg-surface p-8 rounded-3xl border border-border-subtle hover:border-primary/50 transition-[border-color,box-shadow,translate] duration-500 hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-primary/5 group flex flex-col justify-between space-y-6 cursor-pointer relative overflow-hidden shadow-xl"
                     >
                         <div className="space-y-3 relative z-10">
                             <span className="text-xs font-mono text-text-muted uppercase tracking-wider block">
