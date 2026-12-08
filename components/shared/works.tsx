@@ -201,14 +201,18 @@ function ProjectCard({
 
     return (
         <article
-            style={{ top: `${stickyTop}px` }}
+            style={
+                {
+                    "--stack-top": `${stickyTop}px`,
+                } as React.CSSProperties
+            }
             onMouseEnter={(e) => {
                 setIsHovered(true);
                 handleMouseMove(e);
             }}
             onMouseLeave={() => setIsHovered(false)}
             onMouseMove={handleMouseMove}
-            className="relative md:sticky bg-bg-surface border border-border-subtle rounded-3xl p-6 sm:p-8 md:p-10 shadow-2xl shadow-black/5 dark:shadow-black/40 flex flex-col md:flex-row justify-between gap-8 overflow-hidden group hover:border-primary/45 transition-[border-color,box-shadow] duration-300"
+            className="relative md:sticky md:top-[var(--stack-top)] bg-bg-surface border border-border-subtle rounded-3xl p-6 sm:p-8 md:p-10 shadow-2xl shadow-black/5 dark:shadow-black/40 flex flex-col md:flex-row justify-between gap-8 overflow-hidden group hover:border-primary/45 transition-[border-color,box-shadow] duration-300"
         >
             {/* Subtle Project Gradient Tint */}
             <div
