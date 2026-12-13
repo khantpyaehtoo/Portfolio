@@ -134,6 +134,336 @@ body {
   visibility: hidden;
 }
 
+/* Footer Sunrise + Nemophila Plant */
+:root {
+  --footer-wave-1: 20 96 186;
+  --footer-wave-2: 0 178 230;
+  --footer-wave-3: 96 165 250;
+  --footer-sunrise-opacity: 0.55;
+  --footer-sunrise-blend: multiply;
+  --np-petal-light: #d7e8ff;
+  --np-petal-mid: #6fa8f2;
+  --np-petal-edge: #3f7fd8;
+  --np-petal-vein: #2c5f9e;
+  --np-center: #f6f2d9;
+  --np-dot: #23486f;
+  --np-leaf-light: #7fae78;
+  --np-leaf: #5f8f5b;
+  --np-leaf-dark: #3f6b3e;
+  --np-stem: #4f7d4b;
+}
+
+.dark {
+  --footer-wave-1: 96 165 250;
+  --footer-wave-2: 56 189 248;
+  --footer-wave-3: 125 211 252;
+  --footer-sunrise-opacity: 0.85;
+  --footer-sunrise-blend: screen;
+  --np-petal-light: #e0efff;
+  --np-petal-mid: #7fb4ff;
+  --np-petal-edge: #4d8fe8;
+  --np-petal-vein: #a8cbff;
+  --np-center: #f8f4dc;
+  --np-dot: #17324f;
+  --np-leaf-light: #a3d09b;
+  --np-leaf: #7fb37a;
+  --np-leaf-dark: #4d7a4a;
+  --np-stem: #6d9e67;
+}
+
+.footer-sunrise {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: min(30%, 280px);
+  min-height: 100px;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to top, #000 35%, transparent 100%);
+  mask-image: linear-gradient(to top, #000 35%, transparent 100%);
+}
+
+.footer-sunrise-aura,
+.footer-sunrise-horizon {
+  position: absolute;
+  pointer-events: none;
+  opacity: var(--footer-sunrise-opacity);
+  mix-blend-mode: var(--footer-sunrise-blend);
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+
+.footer-sunrise-aura {
+  inset: 0;
+  filter: blur(30px);
+}
+
+.footer-sunrise-aura-left {
+  background:
+    radial-gradient(
+      ellipse 34% 115% at 20% 104%,
+      rgb(var(--footer-wave-1) / 0.6),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 20% 85% at 35% 106%,
+      rgb(var(--footer-wave-3) / 0.32),
+      transparent 74%
+    );
+  animation: footerAuroraDriftLeft 26s ease-in-out infinite alternate;
+}
+
+.footer-sunrise-aura-center {
+  background:
+    radial-gradient(
+      ellipse 42% 125% at 52% 106%,
+      rgb(var(--footer-wave-2) / 0.5),
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 22% 80% at 50% 102%,
+      rgb(var(--footer-wave-3) / 0.3),
+      transparent 76%
+    );
+  animation: footerAuroraBreathe 18s ease-in-out infinite alternate;
+}
+
+.footer-sunrise-aura-right {
+  background:
+    radial-gradient(
+      ellipse 32% 110% at 80% 104%,
+      rgb(var(--footer-wave-1) / 0.55),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 18% 80% at 66% 106%,
+      rgb(var(--footer-wave-2) / 0.3),
+      transparent 76%
+    );
+  animation: footerAuroraDriftRight 30s ease-in-out infinite alternate;
+}
+
+.footer-sunrise-horizon {
+  inset: auto 6% -35% 6%;
+  height: 70%;
+  background:
+    radial-gradient(
+      ellipse 55% 100% at 50% 100%,
+      rgb(var(--footer-wave-2) / 0.5),
+      transparent 70%
+    );
+  filter: blur(22px);
+  opacity: calc(var(--footer-sunrise-opacity) * 0.8);
+  animation: footerAuroraBreathe 14s ease-in-out infinite alternate-reverse;
+}
+
+.footer-sunrise::after {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: 0;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    rgb(var(--footer-wave-2) / 0.65) 22%,
+    rgb(var(--footer-wave-3) / 0.8) 50%,
+    rgb(var(--footer-wave-2) / 0.65) 78%,
+    transparent
+  );
+  filter: blur(2px);
+  opacity: 0.7;
+}
+
+@keyframes footerAuroraDriftLeft {
+  0% {
+    transform: translate3d(-3%, 1.5%, 0) scale(1.02);
+  }
+  100% {
+    transform: translate3d(2.5%, -2%, 0) scale(1.1);
+  }
+}
+
+@keyframes footerAuroraDriftRight {
+  0% {
+    transform: translate3d(3%, 1%, 0) scale(1.01);
+  }
+  100% {
+    transform: translate3d(-2.5%, -1.5%, 0) scale(1.08);
+  }
+}
+
+@keyframes footerAuroraBreathe {
+  0% {
+    transform: scale(1) translate3d(0, 1%, 0);
+  }
+  100% {
+    transform: scale(1.07) translate3d(0, -1.5%, 0);
+  }
+}
+
+/* Fuzzy credit name */
+.footer-credit-name {
+  display: inline-block;
+  white-space: nowrap;
+  will-change: filter;
+  animation: footerCreditFuzz 9s ease-in-out infinite;
+}
+
+@keyframes footerCreditFuzz {
+  0%,
+  30%,
+  54%,
+  100% {
+    filter: blur(0);
+  }
+  36% {
+    filter: blur(0.55px);
+  }
+  39% {
+    filter: blur(1px);
+  }
+  42% {
+    filter: blur(0.35px);
+  }
+  45% {
+    filter: blur(0.8px);
+  }
+  48% {
+    filter: blur(0.1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-credit-name {
+    animation: none !important;
+    filter: none !important;
+  }
+}
+
+/* Minimal signature footer layout */
+.footer-signature {
+  min-height: 0;
+}
+
+.footer-plant-wrap {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  justify-content: flex-end;
+  max-width: 64rem;
+  margin: 2rem auto -2.5rem;
+  padding-right: 0.25rem;
+}
+
+.footer-plant-wrap svg {
+  width: auto;
+  height: 11rem;
+}
+
+@media (min-width: 640px) {
+  .footer-plant-wrap {
+    padding-right: 0.5rem;
+  }
+
+  .footer-plant-wrap svg {
+    height: 14rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .footer-plant-wrap {
+    margin-bottom: -3rem;
+  }
+}
+
+@media (min-width: 1360px) {
+  .footer-signature {
+    min-height: 380px;
+  }
+
+  .footer-plant-wrap {
+    position: absolute;
+    bottom: 0;
+    left: calc(50% + 32rem + 0.5rem);
+    width: 150px;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .footer-plant-wrap svg {
+    width: 100%;
+    height: auto;
+  }
+}
+
+@media (min-width: 1500px) {
+  .footer-signature {
+    min-height: 400px;
+  }
+
+  .footer-plant-wrap {
+    width: 165px;
+  }
+}
+
+@media (min-width: 1700px) {
+  .footer-signature {
+    min-height: 430px;
+  }
+
+  .footer-plant-wrap {
+    width: 180px;
+  }
+}
+
+.footer-flower-plant {
+  transform-origin: 50% 100%;
+  animation: footerPlantSway 10s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.footer-bloom-sway {
+  transform-box: fill-box;
+  transform-origin: 50% 92%;
+  animation: footerBloomSway 7s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.dark .footer-flower-plant {
+  filter: drop-shadow(0 0 12px rgb(var(--footer-wave-3) / 0.25));
+}
+
+@keyframes footerPlantSway {
+  from {
+    transform: rotate(-1.2deg);
+  }
+  to {
+    transform: rotate(1.2deg);
+  }
+}
+
+@keyframes footerBloomSway {
+  from {
+    transform: rotate(-2.5deg);
+  }
+  to {
+    transform: rotate(2.5deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-sunrise-aura,
+  .footer-sunrise-horizon,
+  .footer-flower-plant,
+  .footer-bloom-sway {
+    animation: none !important;
+  }
+}
+
 header, button, a {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
