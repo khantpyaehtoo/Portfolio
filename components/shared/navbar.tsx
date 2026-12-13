@@ -2,7 +2,7 @@
 
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
-import { useRef, useState, useEffect, useId } from "react";
+import { useCallback, useRef, useState, useEffect, useId } from "react";
 import ThemeToggle from "./themeToggle";
 
 const NAV_LINKS = [
@@ -20,6 +20,7 @@ export default function Navbar({ show }: { show?: boolean }) {
     const [isScrolled, setIsScrolled] = useState(false);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [activeSection, setActiveSection] = useState("home");
+    const pendingScrollRef = useRef<string | null>(null);
 
     // Listen for Custom Active Section Event from GSAP ScrollTrigger
     useEffect(() => {
@@ -137,37 +138,64 @@ export default function Navbar({ show }: { show?: boolean }) {
         setIsMobileMenuOpen((prev) => !prev);
     };
 
+    const scrollToSection = useCallback((href: string) => {
+        const targetId = href.replace("#", "");
+        const targetElement = document.getElementById(targetId);
+
+        if (!targetElement) return;
+
+        // The hero starts at the top of the page, so skip the navbar offset.
+        const isTop = targetId === "home" || targetId === "top";
+        const navbarOffset = 80;
+        const offsetPosition = isTop
+            ? 0
+            : targetElement.getBoundingClientRect().top +
+              window.pageYOffset -
+              navbarOffset;
+
+        const lenis = (
+            window as unknown as {
+                lenis?: { scrollTo: (target: number) => void };
+            }
+        ).lenis;
+
+        if (lenis) {
+            lenis.scrollTo(offsetPosition);
+        } else {
+            window.scrollTo({
+                top: offsetPosition,
+                behavior: "smooth",
+            });
+        }
+    }, []);
+
+    // The mobile menu locks body scroll (which stops Lenis). Wait until the
+    // menu has closed and scroll is unlocked before starting the smooth scroll.
+    useEffect(() => {
+        if (isMobileMenuOpen) return;
+
+        const href = pendingScrollRef.current;
+        if (!href) return;
+
+        pendingScrollRef.current = null;
+        const frame = requestAnimationFrame(() => scrollToSection(href));
+
+        return () => cancelAnimationFrame(frame);
+    }, [isMobileMenuOpen, scrollToSection]);
+
     const handleScrollTo = (
         e: React.MouseEvent<HTMLAnchorElement>,
         href: string,
     ) => {
         e.preventDefault();
-        setIsMobileMenuOpen(false);
 
-        const targetId = href.replace("#", "");
-        const targetElement = document.getElementById(targetId);
-
-        if (targetElement) {
-            const navbarOffset = 80;
-            const elementPosition = targetElement.getBoundingClientRect().top;
-            const offsetPosition =
-                elementPosition + window.pageYOffset - navbarOffset;
-
-            const lenis = (
-                window as unknown as {
-                    lenis?: { scrollTo: (target: number) => void };
-                }
-            ).lenis;
-
-            if (lenis) {
-                lenis.scrollTo(offsetPosition);
-            } else {
-                window.scrollTo({
-                    top: offsetPosition,
-                    behavior: "smooth",
-                });
-            }
+        if (isMobileMenuOpen) {
+            pendingScrollRef.current = href;
+            setIsMobileMenuOpen(false);
+            return;
         }
+
+        scrollToSection(href);
     };
 
     return (
