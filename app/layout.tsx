@@ -59,13 +59,14 @@ export default function RootLayout({
         >
             <head>
                 <style>{`html{background-color:#0a0a0a}html.light{background-color:#F3F4FB}`}</style>
+                <script
+                    dangerouslySetInnerHTML={{
+                        __html: `(function(){try{var t=localStorage.getItem("theme");var d=t!=="light";var r=document.documentElement;r.classList.toggle("dark",d);r.classList.toggle("light",!d);r.style.colorScheme=d?"dark":"light"}catch(e){}})();`,
+                    }}
+                />
             </head>
             <body className="min-h-full flex flex-col bg-bg-base text-text-main">
-                <ThemeProvider
-                    attribute="class"
-                    defaultTheme="dark"
-                    enableSystem
-                >
+                <ThemeProvider>
                     <GsapLenisProvider />
                     {children}
                 </ThemeProvider>

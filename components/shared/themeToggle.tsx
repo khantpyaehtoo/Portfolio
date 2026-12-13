@@ -1,4 +1,4 @@
-import { useTheme } from "next-themes";
+import { useTheme } from "@/components/themeProvider";
 import { AnimatedThemeToggler } from "../ui/animated-theme-toggler";
 
 export default function ThemeToggle() {
@@ -6,8 +6,9 @@ export default function ThemeToggle() {
 
     return (
         <AnimatedThemeToggler
-            theme={theme === "dark" ? "dark" : "light"}
+            theme={theme}
             onThemeChange={setTheme}
+            aria-label="Toggle theme"
         />
     );
 }
